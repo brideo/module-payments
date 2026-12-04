@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="payment">
+            <group id="upturn_stripe" translate="label comment" type="text" sortOrder="10"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Stripe (Upturn Payments)</label>
+                <comment><![CDATA[Cards, wallets and local payment methods through Stripe PaymentIntents, for headless checkouts over REST and GraphQL. Payment methods are chosen in the Stripe Dashboard. Point a Stripe webhook endpoint at <code>https://your-store/upturnpayments/webhook/receive/provider/stripe</code> with the <code>payment_intent.*</code> and <code>charge.dispute.*</code> events.]]></comment>
+                <field id="active" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Title</label>
+                </field>
+                <field id="publishable_key" translate="label comment" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Publishable Key</label>
+                    <comment>pk_test_... or pk_live_...; shared with the storefront.</comment>
+                </field>
+                <field id="secret_key" translate="label comment" type="obscure" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Restricted or Secret Key</label>
+                    <comment>Use a restricted key (rk_...) with write access to PaymentIntents, Customers and Refunds, and read access to PaymentMethods. Never commit it; prefer bin/magento config:set --lock-env.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="webhook_secret" translate="label comment" type="obscure" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Webhook Signing Secret</label>
+                    <comment>whsec_... from the webhook endpoint in the Stripe Dashboard. Required: orders waiting for 3-D Secure or a bank are settled by webhooks.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="payment_action" translate="label comment" type="select" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Payment Action</label>
+                    <comment>Authorize Only holds the funds and captures them when the order is invoiced (cards hold for about 7 days).</comment>
+                    <source_model>UpturnStudio\Payments\Model\Source\PaymentAction</source_model>
+                </field>
+                <field id="vault_active" translate="label comment" type="select" sortOrder="70"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Allow Saved Cards</label>
+                    <comment>Logged-in customers can save a card at checkout and pay with it later.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>payment/upturn_stripe_vault/active</config_path>
+                </field>
+                <field id="vault_title" translate="label" type="text" sortOrder="75"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Saved Cards Title</label>
+                    <config_path>payment/upturn_stripe_vault/title</config_path>
+                    <depends>
+                        <field id="vault_active">1</field>
+                    </depends>
+                </field>
+                <field id="allow_redirects" translate="label comment" type="select" sortOrder="80"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Allow Redirect-Based Payment Methods</label>
+                    <comment>Methods such as iDEAL or Klarna send the customer to their bank and back to the return URL. When off, only methods that complete on the page are offered.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="return_url" translate="label comment" type="text" sortOrder="90"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Return URL</label>
+                    <comment>Page of the headless storefront customers return to after a redirect, e.g. https://shop.example.com/checkout/complete. The storefront may pass its own URL on the same host.</comment>
+                    <validate>validate-url</validate>
+                </field>
+                <field id="statement_descriptor_suffix" translate="label comment" type="text" sortOrder="100"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Statement Descriptor Suffix</label>
+                    <comment>Up to 22 characters appended to your account's statement descriptor for card payments.</comment>
+                    <validate>validate-length maximum-length-22</validate>
+                </field>
+                <field id="allowspecific" translate="label" type="allowspecific" sortOrder="110"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Payment from Applicable Countries</label>
+                    <source_model>Magento\Payment\Model\Config\Source\Allspecificcountries</source_model>
+                </field>
+                <field id="specificcountry" translate="label" type="multiselect" sortOrder="120"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Payment from Specific Countries</label>
+                    <source_model>Magento\Directory\Model\Config\Source\Country</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <depends>
+                        <field id="allowspecific">1</field>
+                    </depends>
+                </field>
+                <field id="debug" translate="label comment" type="select" sortOrder="130"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Debug Logging</label>
+                    <comment>Logs each Stripe request path and response status (never keys or card data) to var/log/upturn_payments.log.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="140"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Sort Order</label>
+                    <frontend_class>validate-number</frontend_class>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

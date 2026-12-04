@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="sales_model_service_quote_submit_failure">
+        <observer name="upturnstudio_payments_void_orphan"
+                  instance="UpturnStudio\Payments\Observer\VoidOrphanOnSubmitFailure"/>
+    </event>
+    <event name="payment_method_assign_data_upturn_stripe">
+        <observer name="upturnstudio_payments_stripe_assign_data"
+                  instance="UpturnStudio\Payments\Provider\Stripe\Observer\DataAssignObserver"/>
+    </event>
+    <event name="payment_method_assign_data_vault_upturn_stripe">
+        <observer name="upturnstudio_payments_stripe_vault_assign_data"
+                  instance="UpturnStudio\Payments\Provider\Stripe\Observer\DataAssignObserver"/>
+    </event>
+</config>

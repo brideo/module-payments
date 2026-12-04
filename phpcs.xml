@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<ruleset name="UpturnStudio Payments">
+    <description>Magento 2 coding standard for UpturnStudio_Payments.</description>
+    <file>.</file>
+    <arg name="extensions" value="php,phtml,graphqls/GraphQL,xml"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <exclude-pattern>*/Test/*</exclude-pattern>
+    <exclude-pattern>*/examples/*</exclude-pattern>
+    <rule ref="Magento2"/>
+</ruleset>

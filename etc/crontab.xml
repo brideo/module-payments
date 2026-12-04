@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="upturnstudio_payments_expire_abandoned" instance="UpturnStudio\Payments\Cron\ExpireAbandonedPayments" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="upturnstudio_payments_clean_webhook_events" instance="UpturnStudio\Payments\Cron\CleanWebhookEvents" method="execute">
+            <schedule>17 3 * * *</schedule>
+        </job>
+    </group>
+</config>

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="UpturnStripeGraphQlDataProvider" type="UpturnStudio\Payments\Provider\Stripe\Model\GraphQl\AdditionalDataProvider">
+        <arguments>
+            <argument name="methodCode" xsi:type="const">UpturnStudio\Payments\Provider\Stripe\Gateway\Config\Config::CODE</argument>
+            <argument name="allowedKeys" xsi:type="array">
+                <item name="confirmation_token" xsi:type="string">confirmation_token</item>
+                <item name="is_active_payment_token_enabler" xsi:type="string">is_active_payment_token_enabler</item>
+                <item name="return_url" xsi:type="string">return_url</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="UpturnStripeVaultGraphQlDataProvider" type="UpturnStudio\Payments\Provider\Stripe\Model\GraphQl\AdditionalDataProvider">
+        <arguments>
+            <argument name="methodCode" xsi:type="const">UpturnStudio\Payments\Provider\Stripe\Gateway\Config\Config::VAULT_CODE</argument>
+            <argument name="allowedKeys" xsi:type="array">
+                <item name="public_hash" xsi:type="string">public_hash</item>
+                <item name="return_url" xsi:type="string">return_url</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\QuoteGraphQl\Model\Cart\Payment\AdditionalDataProviderPool">
+        <arguments>
+            <argument name="dataProviders" xsi:type="array">
+                <item name="upturn_stripe" xsi:type="object">UpturnStripeGraphQlDataProvider</item>
+                <item name="upturn_stripe_vault" xsi:type="object">UpturnStripeVaultGraphQlDataProvider</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="upturn_payments_webhook_event" resource="default" engine="innodb"
+           comment="Provider webhook events received, so each one is processed once">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="provider_code" nullable="false" length="32" comment="Provider code, e.g. stripe"/>
+        <column xsi:type="varchar" name="event_id" nullable="false" length="128" comment="Provider event ID"/>
+        <column xsi:type="varchar" name="event_type" nullable="false" length="128" comment="Provider event type"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" default="processing" comment="processing, processed or failed"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="1" comment="Times the event was received"/>
+        <column xsi:type="text" name="last_error" nullable="true" comment="Error of the last failed attempt"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="UPTURN_PAYMENTS_WEBHOOK_EVENT_PROVIDER_CODE_EVENT_ID">
+            <column name="provider_code"/>
+            <column name="event_id"/>
+        </constraint>
+        <index referenceId="UPTURN_PAYMENTS_WEBHOOK_EVENT_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+    <table name="upturn_payments_stripe_customer" resource="default" engine="innodb"
+           comment="Stripe customer of each Magento customer, per Stripe account">
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Magento customer ID"/>
+        <column xsi:type="varchar" name="account_key" nullable="false" length="32" comment="Hash identifying the Stripe account and mode"/>
+        <column xsi:type="varchar" name="stripe_customer_id" nullable="false" length="64" comment="Stripe customer ID (cus_...)"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="customer_id"/>
+            <column name="account_key"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="UPTURN_PAYMENTS_STRIPE_CSTR_CSTR_ID_CSTR_ENTT_ENTT_ID"
+                    table="upturn_payments_stripe_customer" column="customer_id"
+                    referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+</schema>

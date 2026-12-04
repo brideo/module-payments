@@ -1,0 +1,91 @@
+# UpturnStudio_Payments
+
+type Query {
+    upturnPaymentConfig(
+        cart_id: String! @doc(description: "The masked cart ID.")
+        payment_method_code: String! @doc(description: "Payment method code, e.g. upturn_stripe.")
+    ): UpturnPaymentConfig
+        @resolver(class: "UpturnStudio\\Payments\\Model\\GraphQl\\Resolver\\PaymentConfig")
+        @doc(description: "What the storefront needs to render a payment provider's form for the cart: public key, amount, currency and provider settings.")
+        @cache(cacheable: false)
+    upturnPaymentState(
+        cart_id: String! @doc(description: "The masked ID of the cart the order was placed from.")
+    ): UpturnPaymentState
+        @resolver(class: "UpturnStudio\\Payments\\Model\\GraphQl\\Resolver\\PaymentState")
+        @doc(description: "Payment state of the order placed from the cart, including the next action the customer must complete.")
+        @cache(cacheable: false)
+}
+
+type Mutation {
+    upturnConfirmPayment(
+        input: UpturnConfirmPaymentInput! @doc(description: "The cart the order was placed from.")
+    ): UpturnConfirmPaymentOutput
+        @resolver(class: "UpturnStudio\\Payments\\Model\\GraphQl\\Resolver\\ConfirmPayment")
+        @doc(description: "Settle the order with the provider's latest outcome after 3-D Secure or a redirect. A failed payment cancels the order and reactivates the cart.")
+}
+
+extend type PlaceOrderOutput {
+    upturn_payment: UpturnPaymentState
+        @resolver(class: "UpturnStudio\\Payments\\Model\\GraphQl\\Resolver\\PlaceOrderPaymentState")
+        @doc(description: "Payment state of the order just placed with an Upturn payment method; check status for REQUIRES_ACTION.")
+}
+
+input PaymentMethodInput {
+    upturn_stripe: UpturnStripeInput @doc(description: "Stripe payment details.")
+    upturn_stripe_vault: UpturnStripeVaultInput @doc(description: "A saved Stripe card.")
+}
+
+input UpturnStripeInput @doc(description: "Stripe payment details collected by the Payment Element.") {
+    confirmation_token: String! @doc(description: "ConfirmationToken ID (ctoken_...) from stripe.createConfirmationToken().")
+    is_active_payment_token_enabler: Boolean @doc(description: "Save the card for later; logged-in customers only. Create Elements with setupFutureUsage: off_session when true.")
+    return_url: String @doc(description: "Page to return to after a redirect-based method; must be on the host of the configured return URL.")
+}
+
+input UpturnStripeVaultInput @doc(description: "Pay with a saved Stripe card.") {
+    public_hash: String! @doc(description: "public_hash of the token from customerPaymentTokens.")
+    return_url: String @doc(description: "Page to return to after a redirect; must be on the host of the configured return URL.")
+}
+
+input UpturnConfirmPaymentInput @doc(description: "Input of upturnConfirmPayment.") {
+    cart_id: String! @doc(description: "The masked ID of the cart the order was placed from.")
+}
+
+type UpturnConfirmPaymentOutput @doc(description: "Result of upturnConfirmPayment.") {
+    payment_state: UpturnPaymentState! @doc(description: "Payment state after settling.")
+}
+
+type UpturnPaymentConfig @doc(description: "What the storefront needs to render a payment provider's form.") {
+    provider_code: String! @doc(description: "Provider code, e.g. stripe.")
+    method_code: String! @doc(description: "Payment method code to send with setPaymentMethodOnCart.")
+    public_key: String! @doc(description: "Key for the provider's client library, e.g. the Stripe publishable key.")
+    amount: Float! @doc(description: "Amount that will be charged, in major units.")
+    amount_minor: Int! @doc(description: "Amount that will be charged, in the currency's smallest unit.")
+    currency: String! @doc(description: "Lower-case ISO currency code that will be charged.")
+    params: [UpturnPaymentParam!]! @doc(description: "Provider-specific settings, e.g. capture_method for Stripe Elements.")
+}
+
+type UpturnPaymentParam @doc(description: "A provider-specific setting.") {
+    key: String! @doc(description: "Setting name.")
+    value: String! @doc(description: "Setting value.")
+}
+
+type UpturnPaymentState @doc(description: "Where an order's payment stands, and what the customer must still do.") {
+    order_number: String! @doc(description: "Order increment ID.")
+    provider_code: String! @doc(description: "Provider code, e.g. stripe.")
+    method_code: String! @doc(description: "Payment method code of the order.")
+    status: UpturnPaymentStatus! @doc(description: "Payment status.")
+    order_state: String! @doc(description: "Magento order state, e.g. processing, payment_review or canceled.")
+    client_secret: String @doc(description: "Pass to stripe.handleNextAction() when status is REQUIRES_ACTION.")
+    redirect_url: String @doc(description: "URL to send the customer to when the next action is a redirect.")
+    message: String @doc(description: "Message for the customer.")
+    cart_restored: Boolean! @doc(description: "Whether the cart was reactivated so the customer can pay again.")
+}
+
+enum UpturnPaymentStatus @doc(description: "Payment status.") {
+    SUCCEEDED @doc(description: "The money was taken.")
+    AUTHORIZED @doc(description: "The money is held and is taken when the order is invoiced.")
+    REQUIRES_ACTION @doc(description: "The customer must complete 3-D Secure or a redirect, then call upturnConfirmPayment.")
+    PROCESSING @doc(description: "The bank is still processing; the order is updated by webhook.")
+    FAILED @doc(description: "The payment failed and the order was cancelled.")
+    CANCELED @doc(description: "The payment was cancelled and the order was cancelled.")
+}

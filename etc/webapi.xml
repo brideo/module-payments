@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <!-- Payment form configuration -->
+    <route url="/V1/upturn-payments/carts/mine/config/:methodCode" method="GET">
+        <service class="UpturnStudio\Payments\Api\CheckoutConfigManagementInterface" method="get"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/upturn-payments/guest-carts/:cartId/config/:methodCode" method="GET">
+        <service class="UpturnStudio\Payments\Api\GuestCheckoutConfigManagementInterface" method="get"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+
+    <!-- Payment state after placing the order, and confirmation after 3-D Secure or a redirect -->
+    <route url="/V1/upturn-payments/orders/mine/:orderId/payment-state" method="GET">
+        <service class="UpturnStudio\Payments\Api\PaymentStateManagementInterface" method="get"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="customerId" force="true">%customer_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/upturn-payments/orders/mine/:orderId/payment-state/confirm" method="POST">
+        <service class="UpturnStudio\Payments\Api\PaymentStateManagementInterface" method="confirm"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="customerId" force="true">%customer_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/upturn-payments/guest-carts/:cartId/payment-state" method="GET">
+        <service class="UpturnStudio\Payments\Api\GuestPaymentStateManagementInterface" method="get"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/upturn-payments/guest-carts/:cartId/payment-state/confirm" method="POST">
+        <service class="UpturnStudio\Payments\Api\GuestPaymentStateManagementInterface" method="confirm"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+</routes>

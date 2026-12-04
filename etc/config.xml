@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <payment>
+            <upturn_stripe>
+                <model>UpturnStripeFacade</model>
+                <active>0</active>
+                <title>Pay by card or wallet (Stripe)</title>
+                <payment_action>authorize_capture</payment_action>
+                <order_status>processing</order_status>
+                <publishable_key/>
+                <secret_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <webhook_secret backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <allow_redirects>1</allow_redirects>
+                <return_url/>
+                <statement_descriptor_suffix/>
+                <allowspecific>0</allowspecific>
+                <is_gateway>1</is_gateway>
+                <can_use_checkout>1</can_use_checkout>
+                <can_use_internal>0</can_use_internal>
+                <can_use_for_multishipping>0</can_use_for_multishipping>
+                <can_authorize>1</can_authorize>
+                <can_capture>1</can_capture>
+                <can_capture_partial>0</can_capture_partial>
+                <can_refund>1</can_refund>
+                <can_refund_partial_per_invoice>1</can_refund_partial_per_invoice>
+                <can_void>1</can_void>
+                <can_cancel>1</can_cancel>
+                <can_review_payment>1</can_review_payment>
+                <can_fetch_transaction_info>1</can_fetch_transaction_info>
+                <can_authorize_vault>1</can_authorize_vault>
+                <can_capture_vault>1</can_capture_vault>
+                <paymentInfoKeys>stripe_payment_method_type,stripe_card_brand,stripe_card_last4,stripe_risk_level,stripe_payment_intent</paymentInfoKeys>
+                <privateInfoKeys>stripe_risk_level,stripe_payment_intent</privateInfoKeys>
+                <debug>0</debug>
+                <sort_order>10</sort_order>
+            </upturn_stripe>
+            <upturn_stripe_vault>
+                <model>UpturnStripeVaultFacade</model>
+                <title>Saved cards (Stripe)</title>
+                <active>1</active>
+            </upturn_stripe_vault>
+        </payment>
+        <upturnstudio_payments>
+            <pending>
+                <!-- Minutes an order may wait for the customer to finish 3-D Secure or a redirect before it is cancelled. -->
+                <abandon_after>60</abandon_after>
+            </pending>
+            <webhook>
+                <retention_days>30</retention_days>
+            </webhook>
+        </upturnstudio_payments>
+    </default>
+</config>

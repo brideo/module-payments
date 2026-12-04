@@ -1,0 +1,33 @@
+{
+    "name": "upturnstudio/module-payments",
+    "description": "Multi-provider payment gateway framework for headless checkouts, with a Stripe provider (PaymentIntents, 3-D Secure, saved cards, webhooks) exposed over REST and GraphQL.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Brideo",
+            "homepage": "https://brideo.co.uk"
+        }
+    ],
+    "require": {
+        "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+        "guzzlehttp/guzzle": "^7.5",
+        "magento/framework": "*",
+        "magento/module-customer": "*",
+        "magento/module-graph-ql": "*",
+        "magento/module-payment": "*",
+        "magento/module-quote": "*",
+        "magento/module-quote-graph-ql": "*",
+        "magento/module-sales": "*",
+        "magento/module-store": "*",
+        "magento/module-vault": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "UpturnStudio\\Payments\\": ""
+        }
+    }
+}

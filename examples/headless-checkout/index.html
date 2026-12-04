@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Headless checkout · UpturnStudio_Payments</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<header class="masthead">
+    <div>
+        <p class="eyebrow">UpturnStudio_Payments example</p>
+        <h1>Headless checkout</h1>
+    </div>
+    <button type="button" id="reset" class="link">Start over</button>
+</header>
+
+<main class="layout">
+    <section class="steps">
+        <div id="notice" class="notice" hidden></div>
+
+        <form id="details" class="card" novalidate>
+            <h2><span class="num">1</span> Contact and delivery</h2>
+            <div class="grid">
+                <label class="span-2">Email <input name="email" type="email" required autocomplete="email"></label>
+                <label>First name <input name="firstname" required autocomplete="given-name"></label>
+                <label>Last name <input name="lastname" required autocomplete="family-name"></label>
+                <label class="span-2">Street <input name="street" required autocomplete="address-line1"></label>
+                <label>City <input name="city" required autocomplete="address-level2"></label>
+                <label>State <select name="region_id" id="region" required></select></label>
+                <label>ZIP <input name="postcode" required autocomplete="postal-code"></label>
+                <label>Phone <input name="telephone" required autocomplete="tel"></label>
+            </div>
+            <button type="submit" class="primary">Continue to shipping</button>
+        </form>
+
+        <form id="shipping" class="card" hidden>
+            <h2><span class="num">2</span> Shipping method</h2>
+            <div id="shipping-methods" class="options"></div>
+            <button type="submit" class="primary">Continue to payment</button>
+        </form>
+
+        <form id="payment" class="card" hidden>
+            <h2><span class="num">3</span> Payment</h2>
+            <div id="payment-element"></div>
+            <button type="submit" class="primary" id="pay">Pay</button>
+            <details class="test-cards">
+                <summary>Stripe test cards</summary>
+                <ul>
+                    <li><code>4242 4242 4242 4242</code> succeeds</li>
+                    <li><code>4000 0027 6000 3184</code> asks for 3D Secure</li>
+                    <li><code>4000 0000 0000 0002</code> is declined</li>
+                    <li><code>4000 0000 0000 9995</code> insufficient funds</li>
+                </ul>
+                <p>Any future expiry, any CVC and any ZIP.</p>
+            </details>
+        </form>
+
+        <section id="result" class="card result" hidden></section>
+    </section>
+
+    <aside class="card summary">
+        <h2>Order summary</h2>
+        <ul id="items" class="items"></ul>
+        <dl id="totals" class="totals"></dl>
+        <details class="log">
+            <summary>GraphQL log</summary>
+            <ol id="log"></ol>
+        </details>
+    </aside>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

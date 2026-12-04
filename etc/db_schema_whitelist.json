@@ -1,0 +1,34 @@
+{
+    "upturn_payments_webhook_event": {
+        "column": {
+            "entity_id": true,
+            "provider_code": true,
+            "event_id": true,
+            "event_type": true,
+            "status": true,
+            "attempts": true,
+            "last_error": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "UPTURN_PAYMENTS_WEBHOOK_EVENT_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UPTURN_PAYMENTS_WEBHOOK_EVENT_PROVIDER_CODE_EVENT_ID": true
+        }
+    },
+    "upturn_payments_stripe_customer": {
+        "column": {
+            "customer_id": true,
+            "account_key": true,
+            "stripe_customer_id": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UPTURN_PAYMENTS_STRIPE_CSTR_CSTR_ID_CSTR_ENTT_ENTT_ID": true
+        }
+    }
+}
