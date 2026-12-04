@@ -58,8 +58,91 @@ when it is done, delete it here and describe it in the commit.
 
 ## Providers
 
-- [ ] **Next provider.** Use the `upturn-payments-add-provider` skill
-  (`resources/boost/skills/upturn-payments-add-provider/SKILL.md`).
+Add each provider with the `upturn-payments-add-provider` skill
+(`resources/boost/skills/upturn-payments-add-provider/SKILL.md`), and add a `docs/<provider>.md` for it.
+
+**How this list was chosen.** No reliable public data shows which gateways Magento stores use, so the order
+weighs three things:
+- the gateways Magento ships with (PayPal, Braintree, Authorize.Net)
+- providers that maintain an official Magento module and support headless or GraphQL checkouts
+- names that recur in 2026 Magento gateway roundups (PayPal, Stripe, Braintree, Authorize.Net, Klarna, Adyen)
+
+Check usage with clients before committing to an order.
+
+**Before adding a provider, check whether Stripe already covers it.** Stripe's Payment Element already offers
+Klarna, Afterpay/Clearpay, Amazon Pay, PayPal (in supported regions), iDEAL, Bancontact, Apple Pay and Google
+Pay. A separate provider is only worth building when the merchant contracts with that company directly, needs
+its own pricing, or Stripe does not support the method in their country.
+
+### Prerequisite
+
+- [ ] **Payment sessions in the provider SPI.** PayPal, Klarna and Adyen (Sessions flow) need a provider
+  object created *before* `placeOrder`: a PayPal order to approve, a Klarna session for the widget, an Adyen
+  session for Drop-in. Add an optional `createPaymentSession(CartInterface $quote, string $methodCode)` (or a
+  `SessionProviderInterface`) plus `upturnCreatePaymentSession` GraphQL / REST. It must create the session from
+  the cart total server-side, and the module must re-check that amount against the order at authorisation. Stripe
+  doesn't need this, so it is not in the SPI yet.
+
+### Tier 1: largest reach
+
+- [ ] **PayPal (Checkout, Pay Later, Venmo).** The most-used online wallet, and in Magento core. Core's PayPal
+  modules are dated and not headless-first, and Adobe Payment Services is Adobe Commerce only (US/CA). Build on
+  the Orders v2 API:
+  - the server creates the order (needs payment sessions)
+  - the buyer approves with the JS SDK
+  - `placeOrder` authorises or captures
+  - webhooks are verified through `verify-webhook-signature`
+  - vault through PayPal's payment method tokens
+- [ ] **Adyen.** Enterprise and multi-region, with many local methods. Adyen's own module supports GraphQL from
+  v8.2, so check whether clients need ours. Integration:
+  - the storefront sends Drop-in `state.data` with `placeOrder`
+  - `/payments`, then `/payments/details` for actions
+  - the `action` maps to `REQUIRES_ACTION`
+  - HMAC-signed notifications, acknowledged with `[accepted]`
+- [ ] **Klarna (direct).** The largest BNPL brand in Magento roundups. Klarna Payments:
+  - the server creates a session (needs payment sessions)
+  - the widget `authorize()` returns an `authorization_token`
+  - `placeOrder` creates the Klarna order with that token
+  - captures and refunds through the Order Management API
+  - Only needed for merchants with a direct Klarna contract; otherwise use Klarna through Stripe.
+
+### Tier 2: strong in specific markets
+
+- [ ] **Mollie.** Common in the Netherlands, Belgium and Germany (iDEAL, Bancontact, SOFORT/Klarna), with an
+  official free Magento module that supports GraphQL. Integration:
+  - Mollie Components card token, or redirect methods through the Payments API
+  - webhooks only send a payment id with no signature, so always re-fetch (the generic layer already re-reads)
+- [ ] **Braintree.** Owned by PayPal and in Magento core (`PayPal_Braintree`, which already has GraphQL). Build
+  it only if clients want one unified API and webhook layer across providers; otherwise document using core.
+  Integration:
+  - Hosted Fields or Drop-in nonce
+  - `transaction.sale`
+  - 3-D Secure through `threeDSecure.verifyCard`
+- [ ] **Checkout.com.** Enterprise card processing, strong in the UK, EU and Middle East. Integration:
+  - Flow or Frames token
+  - `POST /payments`
+  - 3-D Secure redirect maps to `REQUIRES_ACTION`
+  - `Cko-Signature` HMAC webhooks
+- [ ] **Worldpay (Access Worldpay).** Long-standing UK and enterprise acquirer. Integration:
+  - Checkout SDK session
+  - the Payments API with 3-D Secure device data and challenge
+  - event webhooks
+
+### Tier 3: regional or legacy, on request
+
+- [ ] **Authorize.Net.** US legacy gateway. Magento removed its native integration in 2.4. Integration:
+  - Accept.js nonce
+  - `createTransactionRequest`
+  - signature-key HMAC webhooks
+- [ ] **Square.** US, UK and AU small merchants with Square POS. Integration:
+  - Web Payments SDK token
+  - `CreatePayment`
+  - `verifyBuyer` for strong customer authentication
+  - HMAC webhooks
+- [ ] **Amazon Pay, Afterpay/Clearpay (direct).** Only for merchants contracted directly; otherwise through
+  Stripe.
+
+**Not planned:** Adobe Payment Services (Adobe Commerce SaaS only, which does not apply to Mage-OS).
 
 ## Code quality
 
