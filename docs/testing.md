@@ -18,6 +18,7 @@ herd php vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions a
 | Storefront input | confirmation token format, return URL host and https |
 | State | payment review vs settled status, cart restore on failure |
 | Config | secrets returned as Magento decrypted them; hidden without the publishable key |
+| Luma checkout | checkout config provider, return controller (success, failure, foreign orders), store-host return URLs |
 
 ## Static analysis
 
@@ -34,7 +35,8 @@ listed in the [roadmap](../ROADMAP.md#code-quality).
 1. Use a Stripe **sandbox** and test keys. Set the publishable and secret keys and enable the method
    ([configuration.md](configuration.md)).
 2. Make webhooks reachable ([webhooks.md](webhooks.md#local-development)).
-3. Run the example checkout ([`examples/headless-checkout`](../examples/headless-checkout)) or your storefront.
+3. Run the example checkout ([`examples/headless-checkout`](../examples/headless-checkout)), the Luma checkout
+   ([luma-checkout.md](luma-checkout.md)) or your storefront.
 4. Work through these cases:
 
 | Case | Card / action | Expect |

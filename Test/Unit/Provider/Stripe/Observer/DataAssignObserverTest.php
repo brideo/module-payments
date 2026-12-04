@@ -12,6 +12,8 @@ use Magento\Framework\Event\Observer;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Payment\Model\Info;
 use Magento\Payment\Observer\AbstractDataAssignObserver;
+use Magento\Store\Model\Store;
+use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UpturnStudio\Payments\Provider\Stripe\Gateway\Config\Config;
@@ -42,6 +44,16 @@ class DataAssignObserverTest extends TestCase
         $this->execute([PaymentInfo::CONFIRMATION_TOKEN => 'pm_card_visa']);
     }
 
+    public function testAcceptsTheStoresOwnReturnRouteForTheLumaCheckout(): void
+    {
+        $payment = $this->execute([PaymentInfo::RETURN_URL => 'https://magento.test/upturnpayments/checkout/return/']);
+
+        $this->assertSame(
+            'https://magento.test/upturnpayments/checkout/return/',
+            $payment->getAdditionalInformation(PaymentInfo::RETURN_URL)
+        );
+    }
+
     public function testRejectsAReturnUrlOnAnotherHost(): void
     {
         $this->expectException(LocalizedException::class);
@@ -68,7 +80,10 @@ class DataAssignObserverTest extends TestCase
             AbstractDataAssignObserver::DATA_CODE => new DataObject(['additional_data' => $additionalData]),
         ]);
 
-        (new DataAssignObserver($config))->execute(new Observer(['event' => $event]));
+        $store = $this->createConfiguredStub(Store::class, ['getBaseUrl' => 'https://magento.test/']);
+        $storeManager = $this->createConfiguredStub(StoreManagerInterface::class, ['getStore' => $store]);
+
+        (new DataAssignObserver($config, $storeManager))->execute(new Observer(['event' => $event]));
 
         return $payment;
     }

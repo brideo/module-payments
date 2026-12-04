@@ -73,6 +73,25 @@ class PaymentStateServiceTest extends TestCase
         $this->assertNotNull($state->getMessage());
     }
 
+    public function testSettlesAgainWhenTheProviderReportsAFailureTheSyncDidNotSee(): void
+    {
+        $stillInReview = $this->order(Order::STATE_PAYMENT_REVIEW);
+        $denied = $this->order(Order::STATE_CANCELED, 0.0, PaymentStateInterface::STATUS_FAILED);
+        $synchronizer = $this->createMock(Synchronizer::class);
+        $synchronizer->expects($this->exactly(2))->method('sync')->with(5)
+            ->willReturnOnConsecutiveCalls($stillInReview, $denied);
+        $provider = $this->provider(true);
+        $provider->expects($this->once())->method('getPaymentState')
+            ->willReturn($this->state()->setStatus(PaymentStateInterface::STATUS_FAILED));
+        $cartRestorer = $this->createMock(CartRestorer::class);
+        $cartRestorer->expects($this->once())->method('restore')->with($denied)->willReturn(true);
+
+        $state = $this->service($provider, $synchronizer, $cartRestorer)->confirm($stillInReview);
+
+        $this->assertSame(PaymentStateInterface::STATUS_FAILED, $state->getStatus());
+        $this->assertSame(Order::STATE_CANCELED, $state->getOrderState());
+    }
+
     public function testConfirmingASucceededPaymentLeavesTheCartAlone(): void
     {
         $synchronizer = $this->createStub(Synchronizer::class);

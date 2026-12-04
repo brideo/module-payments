@@ -52,6 +52,22 @@ The restricted key is missing a permission. See the list in [stripe.md](stripe.m
 The storefront sent a `return_url` that is not https or is on a different host from the configured **Return
 URL**. Set the Return URL to a page on the storefront's domain.
 
+## `upturnpayments/checkout/return` returns 404
+
+Magento caches the list of controller classes (`app_action_list`). After adding the module or upgrading to a
+version with a new controller, clean the config cache. If it still returns 404, remove the entry:
+
+```bash
+herd php bin/magento cache:clean config
+herd php bin/magento cache:flush   # if the 404 persists
+```
+
+## The Stripe form does not appear in the Luma checkout
+
+Check the browser console. `Script error for "upturnStripeJs"` means Stripe.js was blocked: check the CSP report
+and `etc/csp_whitelist.xml`. A blank area with no error usually means stale static files: see
+[luma-checkout.md](luma-checkout.md#after-deploying).
+
 ## Config or schema changes have no effect
 
 ```bash

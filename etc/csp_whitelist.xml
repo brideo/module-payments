@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * UpturnStudio_Payments
+ *
+ * Hosts Stripe.js and the Payment Element need (https://docs.stripe.com/security/guide#content-security-policy).
+ */
+-->
+<csp_whitelist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Csp:etc/csp_whitelist.xsd">
+    <policies>
+        <policy id="script-src">
+            <values>
+                <value id="upturn_stripe_js" type="host">https://js.stripe.com</value>
+                <value id="upturn_stripe_js_sub" type="host">https://*.js.stripe.com</value>
+            </values>
+        </policy>
+        <policy id="frame-src">
+            <values>
+                <value id="upturn_stripe_js" type="host">https://js.stripe.com</value>
+                <value id="upturn_stripe_js_sub" type="host">https://*.js.stripe.com</value>
+                <value id="upturn_stripe_hooks" type="host">https://hooks.stripe.com</value>
+            </values>
+        </policy>
+        <policy id="connect-src">
+            <values>
+                <value id="upturn_stripe_api" type="host">https://api.stripe.com</value>
+            </values>
+        </policy>
+    </policies>
+</csp_whitelist>

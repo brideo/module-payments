@@ -8,9 +8,12 @@ namespace UpturnStudio\Payments\Provider\Stripe\Observer;
 
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\UrlInterface;
 use Magento\Payment\Observer\AbstractDataAssignObserver;
 use Magento\Quote\Api\Data\PaymentInterface;
 use Magento\Quote\Model\Quote\Payment as QuotePayment;
+use Magento\Store\Model\Store;
+use Magento\Store\Model\StoreManagerInterface;
 use UpturnStudio\Payments\Provider\Stripe\Gateway\Config\Config;
 use UpturnStudio\Payments\Provider\Stripe\Gateway\Helper\PaymentInfo;
 
@@ -24,9 +27,11 @@ class DataAssignObserver extends AbstractDataAssignObserver
 
     /**
      * @param Config $config
+     * @param StoreManagerInterface $storeManager
      */
     public function __construct(
-        private readonly Config $config
+        private readonly Config $config,
+        private readonly StoreManagerInterface $storeManager
     ) {
     }
 
@@ -70,14 +75,21 @@ class DataAssignObserver extends AbstractDataAssignObserver
      */
     private function assertAllowedReturnUrl(string $returnUrl, ?int $storeId): void
     {
+        $store = $this->storeManager->getStore($storeId);
+        $storeUrl = $store instanceof Store ? (string) $store->getBaseUrl(UrlInterface::URL_TYPE_LINK, true) : '';
         // phpcs:disable Magento2.Functions.DiscouragedFunction -- pure string parsing, no I/O; Laminas Uri is heavier
-        $configuredHost = parse_url($this->config->getReturnUrl($storeId), PHP_URL_HOST);
         $parts = parse_url($returnUrl);
+        $allowedHosts = array_filter([
+            // The headless storefront's host, from the configured Return URL.
+            parse_url($this->config->getReturnUrl($storeId), PHP_URL_HOST),
+            // The store's own host, for the Luma checkout's upturnpayments/checkout/return.
+            parse_url($storeUrl, PHP_URL_HOST),
+        ], 'is_string');
         // phpcs:enable Magento2.Functions.DiscouragedFunction
+        $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
         $valid = is_array($parts)
             && ($parts['scheme'] ?? '') === 'https'
-            && is_string($configuredHost)
-            && strcasecmp((string) ($parts['host'] ?? ''), $configuredHost) === 0;
+            && in_array($host, array_map('strtolower', $allowedHosts), true);
         if (!$valid) {
             throw new LocalizedException(__('The return URL is not allowed for this store.'));
         }

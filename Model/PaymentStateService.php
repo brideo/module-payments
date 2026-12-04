@@ -70,8 +70,17 @@ class PaymentStateService
      */
     public function confirm(OrderInterface $order): PaymentStateInterface
     {
-        $order = $this->synchronizer->sync((int) $order->getEntityId());
+        $orderId = (int) $order->getEntityId();
+        $order = $this->synchronizer->sync($orderId);
         $state = $this->resolve($order);
+        if (in_array($state->getStatus(), self::FINAL_FAILURES, true)
+            && $order->getState() === Order::STATE_PAYMENT_REVIEW
+        ) {
+            // The sync and the state read are two provider reads: right after a failed 3-D Secure the
+            // first can still see "requires_action". The provider now reports a failure, so settle again.
+            $order = $this->synchronizer->sync($orderId);
+            $state = $this->resolve($order);
+        }
         if (in_array($state->getStatus(), self::FINAL_FAILURES, true)) {
             $state->setCartRestored($this->cartRestorer->restore($order));
             if ($state->getMessage() === null) {

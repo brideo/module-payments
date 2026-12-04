@@ -13,6 +13,8 @@ when it is done, delete it here and describe it in the commit.
   - an authentication that is abandoned and left for the expiry cron
   - a saved-card (vault) payment
   - an admin capture, refund and void
+  - the Luma checkout: 3-D Secure completed, and a redirect method (iDEAL) through
+    `upturnpayments/checkout/return`. The 3-D Secure failure path and a plain card retry are verified.
 - [ ] **Webhook check.** Point `stripe listen --forward-to` (or a Dashboard webhook) at
   `/upturnpayments/webhook/receive/provider/stripe`. Check `payment_intent.succeeded`, `payment_failed`,
   `canceled` and `charge.dispute.created`, and confirm that a re-delivered event is processed only once.
@@ -26,10 +28,16 @@ when it is done, delete it here and describe it in the commit.
 
 ## Storefront
 
-- [ ] **Luma checkout renderer.** A `view/frontend` payment renderer (RequireJS/Knockout) for the Luma
-  checkout. It should mount the Payment Element in deferred mode, create a ConfirmationToken, and handle
-  `requires_action` after place order. Add it through `checkout_index_index.xml` `jsLayout`. Do not fork the
-  core template.
+- [ ] **Hyvä Checkout compatibility.** The Luma renderer is RequireJS/Knockout, which Hyvä Checkout does not
+  load. Hyvä themes with the Luma checkout fallback already work; Hyvä Checkout needs its own integration:
+  - a Magewire payment component and template, registered in `hyva_checkout_components.xml` for `upturn_stripe`
+  - the Payment Element mounted with Alpine.js, Stripe.js loaded under Hyvä's CSP (no inline script)
+  - a place-order service that creates the ConfirmationToken before the order is placed, and handles
+    `requires_action` (`handleNextAction`, then the confirm route) after it
+  - the same return controller for redirect-based methods, and the evaluation API so the Payment Element's
+    validation blocks Place Order
+  - Hyvä keeps compatibility code in a separate module (for example `UpturnStudio_PaymentsHyvaCheckout`, a new
+    module that needs approval), so stores without Hyvä do not load it
 - [ ] **Express Checkout Element (Apple Pay / Google Pay / Link).** Wallet buttons on the cart and product
   pages. Apple Pay needs payment method domain registration in Stripe for each storefront domain.
 - [ ] **Saved-card UI** for the Luma checkout (vault renderer), and a "save this card" checkbox that maps to

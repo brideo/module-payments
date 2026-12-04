@@ -63,7 +63,7 @@
                 <field id="return_url" translate="label comment" type="text" sortOrder="90"
                        showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Return URL</label>
-                    <comment>Page of the headless storefront customers return to after a redirect, e.g. https://shop.example.com/checkout/complete. The storefront may pass its own URL on the same host.</comment>
+                    <comment>Page of the headless storefront customers return to after a redirect, e.g. https://shop.example.com/checkout/complete. The storefront may pass its own URL on the same host. The Luma checkout does not use this: it returns to the store's own upturnpayments/checkout/return.</comment>
                     <validate>validate-url</validate>
                 </field>
                 <field id="statement_descriptor_suffix" translate="label comment" type="text" sortOrder="100"
