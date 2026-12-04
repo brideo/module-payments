@@ -53,8 +53,13 @@ class PaymentStateManagement implements PaymentStateManagementInterface
      */
     private function getCustomerOrder(int $customerId, int $orderId): OrderInterface
     {
-        $order = $this->orderRepository->get($orderId);
-        if ($customerId <= 0 || (int) $order->getCustomerId() !== $customerId) {
+        try {
+            $order = $this->orderRepository->get($orderId);
+        } catch (NoSuchEntityException) {
+            $order = null;
+        }
+        // One message for "missing" and "not yours", so order ids cannot be probed.
+        if ($order === null || $customerId <= 0 || (int) $order->getCustomerId() !== $customerId) {
             throw new NoSuchEntityException(__('The order does not exist.'));
         }
 

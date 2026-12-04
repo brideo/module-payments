@@ -116,6 +116,23 @@ class ApiClientTest extends TestCase
         }
     }
 
+    public function testNeverPutsStripesErrorTextInTheCustomerFacingMessage(): void
+    {
+        $client = $this->client([new Response(401, [], (string) json_encode(['error' => [
+            'type' => 'invalid_request_error',
+            'message' => 'Invalid API Key provided: rk_test_****1234',
+        ]]))]);
+
+        try {
+            $client->request('GET', 'payment_intents/pi_1');
+            $this->fail('Expected an ApiException.');
+        } catch (ApiException $e) {
+            $this->assertStringNotContainsString('rk_test', $e->getMessage());
+            $this->assertStringNotContainsString('Invalid API Key', $e->getMessage());
+            $this->assertSame('invalid_request_error', $e->getErrorType());
+        }
+    }
+
     public function testThrowsAClientExceptionWhenStripeCannotBeReached(): void
     {
         $client = $this->client([new ConnectException('down', new Request('POST', 'payment_intents'))]);

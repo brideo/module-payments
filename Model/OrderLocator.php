@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace UpturnStudio\Payments\Model;
 
 use Magento\Framework\Api\SearchCriteriaBuilder;
+use Magento\Framework\Api\SortOrder;
+use Magento\Framework\Api\SortOrderBuilder;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 
@@ -18,10 +20,12 @@ class OrderLocator
     /**
      * @param OrderRepositoryInterface $orderRepository
      * @param SearchCriteriaBuilder $searchCriteriaBuilder
+     * @param SortOrderBuilder $sortOrderBuilder
      */
     public function __construct(
         private readonly OrderRepositoryInterface $orderRepository,
-        private readonly SearchCriteriaBuilder $searchCriteriaBuilder
+        private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
+        private readonly SortOrderBuilder $sortOrderBuilder
     ) {
     }
 
@@ -68,7 +72,11 @@ class OrderLocator
      */
     private function first(): ?OrderInterface
     {
-        $criteria = $this->searchCriteriaBuilder->setPageSize(1)->create();
+        // Newest first: a cart restored after a failed payment places a second order with the same quote_id.
+        $newestFirst = $this->sortOrderBuilder->setField(OrderInterface::ENTITY_ID)
+            ->setDirection(SortOrder::SORT_DESC)
+            ->create();
+        $criteria = $this->searchCriteriaBuilder->addSortOrder($newestFirst)->setPageSize(1)->create();
         $items = $this->orderRepository->getList($criteria)->getItems();
 
         return $items ? reset($items) : null;

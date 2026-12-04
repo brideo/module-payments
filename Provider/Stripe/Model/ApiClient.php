@@ -219,8 +219,19 @@ class ApiClient
         }
         if ($status >= 400 || isset($body['error'])) {
             $error = (array) ($body['error'] ?? []);
+            // Stripe's message can name the API key or internal objects: log it, never show it.
+            $this->logger->error('Stripe returned an error', [
+                'method' => $method,
+                'path' => $path,
+                'status' => $status,
+                'type' => $error['type'] ?? null,
+                'code' => $error['code'] ?? null,
+                'decline_code' => $error['decline_code'] ?? null,
+                'message' => $error['message'] ?? null,
+                'request_id' => $response->getHeaderLine('Request-Id'),
+            ]);
             throw new ApiException(
-                __('Stripe error (%1): %2', $status, (string) ($error['message'] ?? 'unknown error')),
+                __('The payment could not be processed. Please try again or use a different payment method.'),
                 $status,
                 $error
             );
