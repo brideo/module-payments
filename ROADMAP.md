@@ -5,19 +5,20 @@ when it is done, delete it here and describe it in the commit.
 
 ## Before go-live
 
-- [ ] **End-to-end sandbox test.** No real Stripe payment has been run yet: the unit tests mock Stripe. In a
-  Stripe sandbox, place orders through GraphQL and REST for each of these cases:
-  - a card that succeeds
-  - a 3D Secure card (`4000 0027 6000 3184`) through `handleNextAction` and `upturnConfirmPayment`
-  - a declined card
-  - an authentication that is abandoned and left for the expiry cron
-  - a saved-card (vault) payment
-  - an admin capture, refund and void
-  - the Luma checkout: 3-D Secure completed, and a redirect method (iDEAL) through
-    `upturnpayments/checkout/return`. The 3-D Secure failure path and a plain card retry are verified.
-  - Express Checkout: a Google Pay and an Apple Pay payment from the product page, cart page and minicart, as a guest and as
-    a customer, and a 3-D Secure card in the wallet. Apple Pay needs a registered public domain. The REST and
-    GraphQL calls behind it are verified with a test ConfirmationToken.
+- [ ] **Finish the end-to-end sandbox test.** Verified in a Stripe sandbox on 2026-12-05, over GraphQL unless
+  noted:
+  - a card that succeeds, a declined card (then a retry on the same cart), and an express order over REST
+  - 3-D Secure completed through `handleNextAction` and `upturnConfirmPayment` (the headless example)
+  - 3-D Secure abandoned: the expiry cron denies the order and cancels the PaymentIntent
+  - a saved card (vault): save on the first order, pay with it on the second
+  - authorise only, then an admin capture and online refund, and a void (order cancel)
+  - the Luma checkout: the 3-D Secure failure path and a plain card retry
+
+  Still to check, all in a browser:
+  - the Luma checkout with 3-D Secure completed
+  - a redirect method through `upturnpayments/checkout/return`. iDEAL needs a EUR store; the demo store is USD.
+  - Express Checkout: a Google Pay and an Apple Pay payment from the product page, cart page and minicart, as a
+    guest and as a customer, and a 3-D Secure card in the wallet. Apple Pay needs a registered public domain.
 - [ ] **Webhook check.** Point `stripe listen --forward-to` (or a Dashboard webhook) at
   `/upturnpayments/webhook/receive/provider/stripe`. Check `payment_intent.succeeded`, `payment_failed`,
   `canceled` and `charge.dispute.created`, and confirm that a re-delivered event is processed only once.
