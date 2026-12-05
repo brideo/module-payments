@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * UpturnStudio_Payments: Express Checkout (wallet) buttons in the minicart, below the subtotal.
+ *
+ * Settings come from window.checkout.upturnExpressCheckout (Provider\Stripe\Plugin\AddExpressCheckoutToMinicart);
+ * without them the component renders nothing.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="minicart">
+            <arguments>
+                <argument name="jsLayout" xsi:type="array">
+                    <item name="components" xsi:type="array">
+                        <item name="minicart_content" xsi:type="array">
+                            <item name="children" xsi:type="array">
+                                <item name="extra_info" xsi:type="array">
+                                    <item name="children" xsi:type="array">
+                                        <item name="upturn_express_checkout" xsi:type="array">
+                                            <item name="component" xsi:type="string">UpturnStudio_Payments/js/view/minicart-express-checkout</item>
+                                            <item name="sortOrder" xsi:type="string">100</item>
+                                        </item>
+                                    </item>
+                                </item>
+                            </item>
+                        </item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

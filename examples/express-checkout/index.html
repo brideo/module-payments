@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Express checkout · UpturnStudio_Payments</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<main class="page">
+    <p class="eyebrow">UpturnStudio_Payments example</p>
+    <h1>Express checkout</h1>
+    <p class="lede">Apple Pay, Google Pay and Link on a headless product page, paid through Magento GraphQL.</p>
+
+    <section class="card product">
+        <div>
+            <h2 id="product-name">Loading…</h2>
+            <p class="price" id="product-price"></p>
+            <p class="muted" id="cart-total"></p>
+        </div>
+        <div id="express-checkout"></div>
+        <p id="no-wallet" class="muted" hidden>
+            No wallet is available in this browser. Use Chrome with a card in Google Pay, Safari with Apple Pay on a
+            registered domain, or enable Link in your Stripe Dashboard.
+        </p>
+        <div id="notice" class="notice" hidden></div>
+    </section>
+
+    <section id="result" class="card result" hidden></section>
+
+    <details class="card log" open>
+        <summary>GraphQL log</summary>
+        <ol id="log"></ol>
+    </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -14,6 +14,9 @@ Admin: **Stores → Configuration → Sales → Payment Methods → Stripe (Uptu
 | Payment action | `payment/upturn_stripe/payment_action` | `authorize_capture` | `authorize` holds the money and captures it when you invoice |
 | Saved cards | `payment/upturn_stripe_vault/active` | `1` | Lets logged-in customers save cards (Magento vault) |
 | Saved cards title | `payment/upturn_stripe_vault/title` | Saved cards (Stripe) | |
+| Express Checkout Buttons | `payment/upturn_stripe/express_checkout_active` | `0` | Wallet buttons on Luma product and cart pages and in the minicart, see [express-checkout.md](express-checkout.md). Apple Pay needs each domain registered in Stripe. |
+| Show Express Checkout On | `payment/upturn_stripe/express_checkout_locations` | `product,cart,minicart` | |
+| Express Checkout Button Height | `payment/upturn_stripe/express_checkout_button_height` | - | 40–55 pixels; empty lets Stripe choose |
 | Allow redirect methods | `payment/upturn_stripe/allow_redirects` | `1` | `0` limits checkout to methods that never leave the page |
 | Return URL | `payment/upturn_stripe/return_url` | - | Where redirect-based methods send the customer back. The storefront may send its own `return_url`, but only on this URL's host. |
 | Statement descriptor suffix | `payment/upturn_stripe/statement_descriptor_suffix` | - | Added to the card statement descriptor |

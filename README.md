@@ -1,7 +1,8 @@
 # UpturnStudio_Payments
 
 Payment providers for headless Magento (Mage-OS) checkouts, built on Magento's payment gateway framework.
-Stripe ships first. Other providers plug in behind the same API. A renderer for the Luma checkout is included.
+Stripe ships first. Other providers plug in behind the same API. A renderer for the Luma checkout and Express
+Checkout wallet buttons (Apple Pay, Google Pay, Link) for product and cart pages and the minicart are included.
 
 - **One API for every provider.** GraphQL and REST endpoints give a storefront the provider's public key, the
   amount to charge and the payment state. They are the same whichever provider takes the payment.
@@ -65,7 +66,8 @@ mutation { upturnConfirmPayment(input: { cart_id: $cart }) { payment_state { sta
 ```
 
 [docs/headless-checkout.md](docs/headless-checkout.md) walks through the flow for GraphQL and REST, guests and
-customers. [examples/headless-checkout](examples/headless-checkout) is a working storefront page that runs it.
+customers. [examples/headless-checkout](examples/headless-checkout) is a working storefront page that runs it, and
+[examples/express-checkout](examples/express-checkout) does the same with wallet buttons.
 
 ## Documentation
 
@@ -75,6 +77,7 @@ customers. [examples/headless-checkout](examples/headless-checkout) is a working
 | [Configuration](docs/configuration.md) | Admin settings, config paths, cron, logs, database tables |
 | [Headless checkout](docs/headless-checkout.md) | Step-by-step storefront integration over GraphQL or REST |
 | [Luma checkout](docs/luma-checkout.md) | The Stripe Payment Element in Magento's own checkout |
+| [Express checkout](docs/express-checkout.md) | Apple Pay, Google Pay and Link buttons on product and cart pages and in the minicart; Apple Pay domain registration |
 | [API reference](docs/api-reference.md) | Every GraphQL field and REST route the module adds |
 | [Stripe](docs/stripe.md) | How Stripe is integrated: PaymentIntents, capture, saved cards, keys |
 | [Webhooks](docs/webhooks.md) | Endpoint, verification, de-duplication, local testing |

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Example: move the cart page's Express Checkout buttons above Proceed to Checkout, and show Apple Pay and
+ * Google Pay only (no Link).
+ *
+ * Copy to app/design/frontend/<Vendor>/<theme>/UpturnStudio_Payments/layout/checkout_cart_index.xml.
+ * To hide the buttons on the cart page only, untick Shopping Cart under Show Express Checkout On in the admin,
+ * or use <referenceBlock name="upturnstudio.payments.express.cart" display="false"/>.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <move element="upturnstudio.payments.express.cart" destination="checkout.cart.methods"
+              before="checkout.cart.methods.onepage.bottom"/>
+        <referenceBlock name="upturnstudio.payments.express.cart">
+            <arguments>
+                <argument name="express_options" xsi:type="array">
+                    <item name="paymentMethods" xsi:type="array">
+                        <item name="applePay" xsi:type="string">always</item>
+                        <item name="googlePay" xsi:type="string">always</item>
+                        <item name="link" xsi:type="string">never</item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

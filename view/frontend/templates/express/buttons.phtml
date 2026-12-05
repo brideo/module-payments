@@ -1,0 +1,29 @@
+<?php
+/**
+ * UpturnStudio_Payments: Express Checkout (wallet) buttons.
+ *
+ * Arguments: view_model (ExpressCheckout), location (product|cart), express_options (optional
+ * Express Checkout Element options, e.g. buttonType, buttonTheme, layout).
+ */
+declare(strict_types=1);
+
+use Magento\Catalog\Block\Product\View as ProductView;
+use UpturnStudio\Payments\Provider\Stripe\ViewModel\ExpressCheckout;
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var ExpressCheckout $viewModel */
+$viewModel = $block->getData('view_model');
+$location = (string) $block->getData('location');
+if (!$viewModel instanceof ExpressCheckout || !$viewModel->isEnabled($location)) {
+    return;
+}
+$product = $block instanceof ProductView ? $block->getProduct() : null;
+$elementOptions = (array) ($block->getData('express_options') ?: []);
+?>
+<div class="upturn-express-checkout upturn-express-checkout-<?= $escaper->escapeHtmlAttr($location) ?>"
+     data-mage-init='<?= $escaper->escapeHtmlAttr($viewModel->getMageInitJson($location, $product, $elementOptions)) ?>'
+     hidden>
+    <div class="upturn-express-checkout-buttons" data-role="upturn-express-buttons"></div>
+    <div class="message error upturn-express-checkout-error" data-role="upturn-express-error" hidden></div>
+</div>

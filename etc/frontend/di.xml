@@ -12,4 +12,8 @@
             </argument>
         </arguments>
     </type>
+    <type name="Magento\Checkout\Block\Cart\Sidebar">
+        <plugin name="upturn_payments_express_checkout_minicart"
+                type="UpturnStudio\Payments\Provider\Stripe\Plugin\AddExpressCheckoutToMinicart" sortOrder="100"/>
+    </type>
 </config>

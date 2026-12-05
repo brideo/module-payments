@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Example: Express Checkout options on the product page.
+ *
+ * Copy to app/design/frontend/<Vendor>/<theme>/UpturnStudio_Payments/layout/catalog_product_view.xml.
+ * express_options is passed to elements.create('expressCheckout', ...). Use string and boolean values:
+ * set the button height in the admin instead.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Products without options -->
+        <referenceBlock name="upturnstudio.payments.express.product">
+            <arguments>
+                <argument name="express_options" xsi:type="array">
+                    <!-- "Buy with Apple Pay" / "Buy with GPay" instead of the plain wallet logo -->
+                    <item name="buttonType" xsi:type="array">
+                        <item name="applePay" xsi:type="string">buy</item>
+                        <item name="googlePay" xsi:type="string">buy</item>
+                    </item>
+                    <item name="buttonTheme" xsi:type="array">
+                        <item name="applePay" xsi:type="string">white-outline</item>
+                        <item name="googlePay" xsi:type="string">white</item>
+                    </item>
+                    <!-- Wallets only: no redirect-based buttons on the product page -->
+                    <item name="paymentMethods" xsi:type="array">
+                        <item name="paypal" xsi:type="string">never</item>
+                        <item name="klarna" xsi:type="string">never</item>
+                        <item name="amazonPay" xsi:type="string">never</item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+
+        <!-- Configurable and bundle products render this block instead: give it the same options, or hide it -->
+        <referenceBlock name="upturnstudio.payments.express.product.options" display="false"/>
+    </body>
+</page>

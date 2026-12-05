@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * UpturnStudio_Payments: Express Checkout (wallet) buttons below Proceed to Checkout.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="checkout.cart.methods">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="upturnstudio.payments.express.cart"
+                   template="UpturnStudio_Payments::express/buttons.phtml"
+                   after="checkout.cart.methods.onepage.bottom">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">UpturnStudio\Payments\Provider\Stripe\ViewModel\ExpressCheckout</argument>
+                    <argument name="location" xsi:type="string">cart</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

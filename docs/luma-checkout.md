@@ -49,8 +49,8 @@ module accepts return URLs on the configured Return URL host and on the store's 
 
 ## Not yet supported
 
-Saved cards (vault) and the "save this card" checkbox, and Express Checkout buttons on the cart and product
-pages. See the [roadmap](../ROADMAP.md#storefront).
+Saved cards (vault) and the "save this card" checkbox. See the [roadmap](../ROADMAP.md#storefront). Wallet
+buttons on the cart and product pages are described in [express-checkout.md](express-checkout.md).
 
 ## After deploying
 

@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * UpturnStudio_Payments: Express Checkout (wallet) buttons below Add to Cart.
+ *
+ * Simple products render the form content; products with options (configurable, bundle) render the options
+ * wrapper bottom. Each place gets its own block, and only one renders per product.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="product.info.form.content">
+            <block class="Magento\Catalog\Block\Product\View"
+                   name="upturnstudio.payments.express.product"
+                   template="UpturnStudio_Payments::express/buttons.phtml"
+                   after="product.info.addtocart">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">UpturnStudio\Payments\Provider\Stripe\ViewModel\ExpressCheckout</argument>
+                    <argument name="location" xsi:type="string">product</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+        <referenceBlock name="product.info.options.wrapper.bottom">
+            <block class="Magento\Catalog\Block\Product\View"
+                   name="upturnstudio.payments.express.product.options"
+                   template="UpturnStudio_Payments::express/buttons.phtml"
+                   after="product.info.addtocart.additional">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">UpturnStudio\Payments\Provider\Stripe\ViewModel\ExpressCheckout</argument>
+                    <argument name="location" xsi:type="string">product</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

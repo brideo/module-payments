@@ -15,6 +15,9 @@ when it is done, delete it here and describe it in the commit.
   - an admin capture, refund and void
   - the Luma checkout: 3-D Secure completed, and a redirect method (iDEAL) through
     `upturnpayments/checkout/return`. The 3-D Secure failure path and a plain card retry are verified.
+  - Express Checkout: a Google Pay and an Apple Pay payment from the product page, cart page and minicart, as a guest and as
+    a customer, and a 3-D Secure card in the wallet. Apple Pay needs a registered public domain. The REST and
+    GraphQL calls behind it are verified with a test ConfirmationToken.
 - [ ] **Webhook check.** Point `stripe listen --forward-to` (or a Dashboard webhook) at
   `/upturnpayments/webhook/receive/provider/stripe`. Check `payment_intent.succeeded`, `payment_failed`,
   `canceled` and `charge.dispute.created`, and confirm that a re-delivered event is processed only once.
@@ -38,8 +41,6 @@ when it is done, delete it here and describe it in the commit.
     validation blocks Place Order
   - Hyvä keeps compatibility code in a separate module (for example `UpturnStudio_PaymentsHyvaCheckout`, a new
     module that needs approval), so stores without Hyvä do not load it
-- [ ] **Express Checkout Element (Apple Pay / Google Pay / Link).** Wallet buttons on the cart and product
-  pages. Apple Pay needs payment method domain registration in Stripe for each storefront domain.
 - [ ] **Saved-card UI** for the Luma checkout (vault renderer), and a "save this card" checkbox that maps to
   `is_active_payment_token_enabler`.
 

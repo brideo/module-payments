@@ -10,3 +10,37 @@
         margin: 0 0 @indent__base;
     }
 }
+
+// Express Checkout (wallet) buttons on product and cart pages
+
+& when (@media-common = true) {
+    .upturn-express-checkout {
+        margin: @indent__s 0 @indent__base;
+        width: 100%;
+    }
+
+    .upturn-express-checkout-error {
+        margin-top: @indent__s;
+    }
+
+    // Luma's .message and block styles set display, which would override the hidden attribute.
+    .upturn-express-checkout[hidden],
+    .upturn-express-checkout-error[hidden] {
+        display: none !important;
+    }
+
+    .product-options-bottom .upturn-express-checkout,
+    .product-add-form .upturn-express-checkout {
+        clear: both;
+        max-width: 400px;
+    }
+
+    .cart-summary .upturn-express-checkout {
+        margin-top: @indent__base;
+    }
+
+    // Minicart: between the subtotal and Proceed to Checkout.
+    .block-minicart .upturn-express-checkout-minicart {
+        margin: 0 0 @indent__s;
+    }
+}

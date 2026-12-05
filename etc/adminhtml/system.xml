@@ -72,6 +72,30 @@
                     <comment>Up to 22 characters appended to your account's statement descriptor for card payments.</comment>
                     <validate>validate-length maximum-length-22</validate>
                 </field>
+                <field id="express_checkout_active" translate="label comment" type="select" sortOrder="102"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Express Checkout Buttons</label>
+                    <comment>Apple Pay, Google Pay, Link and other wallets on the product page, cart page and minicart of the Luma storefront. Apple Pay only appears on domains registered in Stripe (Settings &gt; Payment method domains).</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="express_checkout_locations" translate="label" type="multiselect" sortOrder="104"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Express Checkout On</label>
+                    <source_model>UpturnStudio\Payments\Model\Source\ExpressCheckoutLocation</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <depends>
+                        <field id="express_checkout_active">1</field>
+                    </depends>
+                </field>
+                <field id="express_checkout_button_height" translate="label comment" type="text" sortOrder="106"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Express Checkout Button Height</label>
+                    <comment>In pixels, from 40 to 55. Leave empty for Stripe's default.</comment>
+                    <frontend_class>validate-digits validate-digits-range digits-range-40-55</frontend_class>
+                    <depends>
+                        <field id="express_checkout_active">1</field>
+                    </depends>
+                </field>
                 <field id="allowspecific" translate="label" type="allowspecific" sortOrder="110"
                        showInDefault="1" showInWebsite="1" showInStore="0">
                     <label>Payment from Applicable Countries</label>

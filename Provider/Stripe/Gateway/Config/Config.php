@@ -125,6 +125,36 @@ class Config extends GatewayConfig
     }
 
     /**
+     * Whether Express Checkout (wallet) buttons are shown on the given storefront page.
+     *
+     * @param string $location One of Model\Source\ExpressCheckoutLocation's values
+     * @param int|null $storeId
+     * @return bool
+     */
+    public function isExpressCheckoutEnabled(string $location, ?int $storeId = null): bool
+    {
+        if (!$this->isConfigured($storeId) || !$this->getValue('express_checkout_active', $storeId)) {
+            return false;
+        }
+        $locations = array_map('trim', explode(',', (string) $this->getValue('express_checkout_locations', $storeId)));
+
+        return in_array($location, $locations, true);
+    }
+
+    /**
+     * Express Checkout button height in pixels (40-55); 0 lets Stripe choose.
+     *
+     * @param int|null $storeId
+     * @return int
+     */
+    public function getExpressCheckoutButtonHeight(?int $storeId = null): int
+    {
+        $height = (int) $this->getValue('express_checkout_button_height', $storeId);
+
+        return $height >= 40 && $height <= 55 ? $height : 0;
+    }
+
+    /**
      * Whether payment methods that redirect the customer away are offered.
      *
      * @param int|null $storeId
